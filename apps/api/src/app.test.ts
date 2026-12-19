@@ -412,7 +412,7 @@ describe('error shape', () => {
     expect(res.json().error.code).toBe('not_found')
   })
 
-  it('never leaks a stack trace', async () => {
+  it('returns the structured validation error without a stack trace', async () => {
     const server = await makeApp()
     const res = await server.inject({
       method: 'POST',
@@ -421,8 +421,12 @@ describe('error shape', () => {
       payload: {},
     })
     expect(res.statusCode).toBe(400)
-    const text = res.body
-    expect(text).not.toContain('at ')
-    expect(JSON.parse(text).error.code).toBe('validation_error')
+    expect(res.headers['content-type']).toMatch(/application\/json/)
+    const body = res.json() as { error?: { code?: string; message?: string }; stack?: string }
+    expect(body.error?.code).toBe('validation_error')
+    expect(body.error?.message).toBe('Request validation failed')
+    expect(Array.isArray((body.error as { details?: unknown }).details)).toBe(true)
+    expect(body).not.toHaveProperty('stack')
+    expect(body.error).not.toHaveProperty('stack')
   })
 })

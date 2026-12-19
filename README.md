@@ -2,7 +2,7 @@
 
 Offline-first collaborative kanban: optimistic UI, an IndexedDB mutation queue, workspace-scoped RBAC, versioned writes and live WebSocket sync.
 
-![CI: GitHub Actions](https://img.shields.io/badge/CI-GitHub_Actions-black)
+[![CI](https://github.com/Eli-Mira/realtime-collab-board/actions/workflows/ci.yml/badge.svg)](https://github.com/Eli-Mira/realtime-collab-board/actions/workflows/ci.yml)
 ![license: MIT](https://img.shields.io/badge/license-MIT-blue)
 ![TypeScript: strict](https://img.shields.io/badge/TypeScript-strict-3178c6)
 ![Node: 20](https://img.shields.io/badge/node-20-339933)
@@ -151,9 +151,9 @@ No throughput or cost benchmarks are published. One timing number is measured by
 
 | Metric | Value | Command | Environment |
 |---|---|---|---|
-| Live sync, edit -> second client receives event | 21 ms (single run; 25 ms in an earlier run) | `npx playwright test e2e/sync.spec.ts` | WSL2 Ubuntu, Node 20.19.2, headless Chromium 161, web and API dev servers on localhost |
+| Live sync, edit -> second client receives event | 19-33 ms across observed runs (noisy single sample; the suite asserts < 200 ms) | `npx playwright test e2e/sync.spec.ts` | WSL2 Ubuntu, Node 20.19.2, headless Chromium 161, web and API dev servers on localhost |
 
-It is a single local sample that includes browser event handling, not a latency distribution, and should not be extrapolated to production. The suite asserts the same path stays under 200 ms to catch regressions.
+Each run is a single local sample that includes browser event handling, not a latency distribution, and should not be extrapolated to production. The suite asserts the same path stays under 200 ms to catch regressions.
 
 ## Failure modes
 
@@ -165,7 +165,7 @@ It is a single local sample that includes browser event handling, not a latency 
 | Non-member WS subscribe | Membership lookup before room join | `error` frame, socket stays out of the room | Join with a member identity |
 | WebSocket drops | `close` event | Lamp flips, exponential backoff reconnect (0.5 s → 8 s); queued writes still flush over REST | Reconnect + snapshot refresh |
 | Duplicate create on replay | Card id already exists | `409 duplicate_card` with the current card; client adopts it | Idempotent, queue drains |
-| Fractional gap exhausted | `needsRebalance` on insert | Positions keep ordering but lose precision | Re-space the column with `rebalancedPositions` |
+| Fractional gap exhausted | `needsRebalance` on insert | The insert path re-spaces the whole column with `rebalancedPositions` instead of bisecting a collapsed gap | Automatic; no user action |
 | IndexedDB unavailable | `open` rejects | Session works in memory; no offline persistence | Nothing to do; feature degrades |
 
 ## Testing

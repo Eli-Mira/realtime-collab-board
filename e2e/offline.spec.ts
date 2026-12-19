@@ -61,6 +61,9 @@ test.describe('offline reconciliation', () => {
     const card = page.getByTestId('card').first()
     const cardId = await card.getAttribute('data-card-id')
     expect(cardId).toBeTruthy()
+    // Read the version first: the seeded card is shared with the other tests in
+    // this file, so a hardcoded baseline would make this test order-dependent.
+    const startVersion = Number(await card.getAttribute('data-card-version'))
 
     await context.setOffline(true)
 
@@ -82,11 +85,11 @@ test.describe('offline reconciliation', () => {
     await context.setOffline(false)
 
     // Both patches replay in order; the final title is the later one and the
-    // version advanced twice (2 -> 3 -> 4).
+    // version advanced exactly twice, whatever version the shared card was at.
     await expect(page.getByTestId('pending-pill')).toHaveCount(0, { timeout: 20_000 })
     await expect(card).toContainText(second)
     const version = Number(await card.getAttribute('data-card-version'))
-    expect(version).toBeGreaterThanOrEqual(4)
+    expect(version).toBe(startVersion + 2)
     await context.close()
   })
 })

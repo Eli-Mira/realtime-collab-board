@@ -540,9 +540,14 @@ code {
   cursor: pointer;
 }
 
-.icon-button:hover {
+.icon-button:hover:not(:disabled) {
   color: var(--paper);
   border-color: var(--line-strong);
+}
+
+.icon-button:disabled {
+  opacity: 0.35;
+  cursor: default;
 }
 
 .icon-button--danger:hover {

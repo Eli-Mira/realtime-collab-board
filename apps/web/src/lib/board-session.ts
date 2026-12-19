@@ -12,6 +12,7 @@ import { ApiRequestError, type ApiClient } from './api'
 import type { OfflineStore } from './offline-store'
 import {
   dropFirst,
+  expectedVersion,
   foldMutations,
   mutationCardId,
   nextSeq,
@@ -289,11 +290,17 @@ export class BoardSession {
       }
 
       if (mutation.kind === 'update') {
-        const baseCard = this.snapshot.cards[mutation.cardId]
-        if (!baseCard) return 'done' // created card was rejected, or deleted remotely
+        const baseVersion = expectedVersion(this.snapshot.cards, mutation.cardId)
+        if (baseVersion === undefined) {
+          // The card is gone from the server base (rejected create, remote delete):
+          // the patch has nothing to apply to, so drop it and tell the user.
+          this.notice = 'A queued edit was dropped because the card no longer exists'
+          this.emit()
+          return 'done'
+        }
         const result = await api.updateCard(mutation.cardId, userId, {
           ...mutation.patch,
-          expectedVersion: baseCard.version,
+          expectedVersion: baseVersion,
         })
         if (result.kind === 'ok') {
           this.setBaseCard(result.card)

@@ -6,8 +6,7 @@ import {
   canWrite,
   DEMO_USERS,
   DEMO_USER_IDS,
-  insertPosition,
-  positionBetween,
+  insertPositions,
   type Card,
 } from '@collab/shared'
 import { useBoard } from '@/lib/use-board'
@@ -61,6 +60,22 @@ export function BoardScreen({ workspaceId }: { workspaceId: string }) {
     setDropColumnId(null)
   }
 
+  // Insert one card at `index` in a column. Normally that is a single move, but
+  // when the neighbours' gap is exhausted the whole column is re-spaced, so
+  // repeated midpoint inserts cannot collapse positions to equal doubles.
+  const insertCard = (cardId: string, columnId: string, index: number): void => {
+    const columnCards = (cardsByColumn[columnId] ?? []).filter((card) => card.id !== cardId)
+    const positions = insertPositions(columnCards, index)
+    const orderedIds = columnCards.map((card) => card.id)
+    orderedIds.splice(index, 0, cardId)
+    orderedIds.forEach((id, slot) => {
+      const position = positions[slot]
+      if (position !== undefined && state.cards[id]?.position !== position) {
+        void actions.moveCard(id, columnId, position)
+      }
+    })
+  }
+
   const dropOnCard = (targetId: string): void => {
     const draggedId = dragCardId
     const target = draggedId ? state.cards[targetId] : undefined
@@ -70,8 +85,7 @@ export function BoardScreen({ workspaceId }: { workspaceId: string }) {
     }
     const columnCards = (cardsByColumn[target.columnId] ?? []).filter((card) => card.id !== draggedId)
     const index = columnCards.findIndex((card) => card.id === targetId)
-    const position = insertPosition(columnCards, index === -1 ? columnCards.length : index)
-    void actions.moveCard(draggedId, target.columnId, position)
+    insertCard(draggedId, target.columnId, index === -1 ? columnCards.length : index)
     resetDrag()
   }
 
@@ -81,9 +95,7 @@ export function BoardScreen({ workspaceId }: { workspaceId: string }) {
       resetDrag()
       return
     }
-    const columnCards = (cardsByColumn[columnId] ?? []).filter((card) => card.id !== draggedId)
-    const position = positionBetween(columnCards.at(-1)?.position ?? null, null)
-    void actions.moveCard(draggedId, columnId, position)
+    insertCard(draggedId, columnId, (cardsByColumn[columnId] ?? []).filter((card) => card.id !== draggedId).length)
     resetDrag()
   }
 
@@ -93,9 +105,19 @@ export function BoardScreen({ workspaceId }: { workspaceId: string }) {
     const index = state.columns.findIndex((column) => column.id === card.columnId)
     const nextColumn = state.columns[index + 1]
     if (!nextColumn) return
-    const columnCards = cardsByColumn[nextColumn.id] ?? []
-    const position = positionBetween(columnCards.at(-1)?.position ?? null, null)
-    void actions.moveCard(cardId, nextColumn.id, position)
+    insertCard(cardId, nextColumn.id, (cardsByColumn[nextColumn.id] ?? []).filter((entry) => entry.id !== cardId).length)
+  }
+
+  // Keyboard alternative for reordering inside a column (drag is mouse-only).
+  const moveCardWithinColumn = (cardId: string, direction: -1 | 1): void => {
+    const card = state.cards[cardId]
+    if (!card) return
+    const columnCards = cardsByColumn[card.columnId] ?? []
+    const index = columnCards.findIndex((entry) => entry.id === cardId)
+    if (index === -1) return
+    const target = index + direction
+    if (target < 0 || target > columnCards.length - 1) return
+    insertCard(cardId, card.columnId, target)
   }
 
   const changeUser = (id: string): void => {
@@ -188,6 +210,8 @@ export function BoardScreen({ workspaceId }: { workspaceId: string }) {
               onEditCardTitle={(cardId, title) => void actions.updateCard(cardId, { title })}
               onDeleteCard={(cardId) => void actions.deleteCard(cardId)}
               onMoveCardNext={moveToNextColumn}
+              onMoveCardUp={(cardId) => moveCardWithinColumn(cardId, -1)}
+              onMoveCardDown={(cardId) => moveCardWithinColumn(cardId, 1)}
               onCardDragStart={(cardId) => {
                 setDragCardId(cardId)
                 setDropCardId(null)

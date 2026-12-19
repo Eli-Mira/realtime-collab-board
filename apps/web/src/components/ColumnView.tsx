@@ -18,6 +18,8 @@ export interface ColumnViewProps {
   onEditCardTitle: (cardId: string, title: string) => void
   onDeleteCard: (cardId: string) => void
   onMoveCardNext: (cardId: string) => void
+  onMoveCardUp: (cardId: string) => void
+  onMoveCardDown: (cardId: string) => void
   onCardDragStart: (cardId: string) => void
   onCardDragEnd: () => void
   onCardDragOver: (cardId: string) => void
@@ -39,6 +41,8 @@ export function ColumnView({
   onEditCardTitle,
   onDeleteCard,
   onMoveCardNext,
+  onMoveCardUp,
+  onMoveCardDown,
   onCardDragStart,
   onCardDragEnd,
   onCardDragOver,
@@ -109,7 +113,7 @@ export function ColumnView({
           onColumnDrop(column.id)
         }}
       >
-        {cards.map((card) => (
+        {cards.map((card, index) => (
           <CardView
             key={card.id}
             card={card}
@@ -117,9 +121,13 @@ export function ColumnView({
             canWrite={canWrite}
             dragging={dragCardId === card.id}
             dropBefore={dropCardId === card.id}
+            canMoveUp={index > 0}
+            canMoveDown={index < cards.length - 1}
             onEditTitle={onEditCardTitle}
             onDelete={onDeleteCard}
             onMoveNext={onMoveCardNext}
+            onMoveUp={onMoveCardUp}
+            onMoveDown={onMoveCardDown}
             onDragStart={onCardDragStart}
             onDragEnd={onCardDragEnd}
             onDragOverCard={onCardDragOver}

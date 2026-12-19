@@ -23,7 +23,7 @@ export const DEMO_MEMBERSHIPS: Membership[] = [
   { workspaceId: DEMO_WORKSPACE_ID, userId: DEMO_USER_IDS.carol, role: 'viewer' },
 ]
 
-export const DEMO_COLUMNS: Column[] = [
+export const DEMO_COLUMNS: readonly [Column, Column, Column] = [
   {
     id: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1',
     workspaceId: DEMO_WORKSPACE_ID,
@@ -61,12 +61,12 @@ const card = (id: string, columnId: string, position: number, title: string): Ca
 })
 
 export const DEMO_CARDS: Card[] = [
-  card('cccccccc-cccc-4ccc-8ccc-ccccccccccc1', DEMO_COLUMNS[0]!.id, 1024, 'Flaky sync test on Node 20'),
-  card('cccccccc-cccc-4ccc-8ccc-ccccccccccc2', DEMO_COLUMNS[0]!.id, 2048, 'Offline banner fails contrast'),
-  card('cccccccc-cccc-4ccc-8ccc-ccccccccccc3', DEMO_COLUMNS[1]!.id, 1024, 'Draft ADR: optimistic concurrency vs CRDT'),
-  card('cccccccc-cccc-4ccc-8ccc-ccccccccccc4', DEMO_COLUMNS[1]!.id, 2048, 'Viewer can see write buttons'),
-  card('cccccccc-cccc-4ccc-8ccc-ccccccccccc5', DEMO_COLUMNS[2]!.id, 1024, 'Reconnect storm after laptop sleep'),
-  card('cccccccc-cccc-4ccc-8ccc-ccccccccccc6', DEMO_COLUMNS[2]!.id, 2048, 'Fractional index drift at 50 cards'),
+  card('cccccccc-cccc-4ccc-8ccc-ccccccccccc1', DEMO_COLUMNS[0].id, 1024, 'Flaky sync test on Node 20'),
+  card('cccccccc-cccc-4ccc-8ccc-ccccccccccc2', DEMO_COLUMNS[0].id, 2048, 'Offline banner fails contrast'),
+  card('cccccccc-cccc-4ccc-8ccc-ccccccccccc3', DEMO_COLUMNS[1].id, 1024, 'Draft ADR: optimistic concurrency vs CRDT'),
+  card('cccccccc-cccc-4ccc-8ccc-ccccccccccc4', DEMO_COLUMNS[1].id, 2048, 'Viewer can see write buttons'),
+  card('cccccccc-cccc-4ccc-8ccc-ccccccccccc5', DEMO_COLUMNS[2].id, 1024, 'Reconnect storm after laptop sleep'),
+  card('cccccccc-cccc-4ccc-8ccc-ccccccccccc6', DEMO_COLUMNS[2].id, 2048, 'Fractional index drift at 50 cards'),
 ]
 
 /**

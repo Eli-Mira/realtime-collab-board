@@ -9,9 +9,13 @@ export interface CardViewProps {
   canWrite: boolean
   dragging: boolean
   dropBefore: boolean
+  canMoveUp: boolean
+  canMoveDown: boolean
   onEditTitle: (cardId: string, title: string) => void
   onDelete: (cardId: string) => void
   onMoveNext: (cardId: string) => void
+  onMoveUp: (cardId: string) => void
+  onMoveDown: (cardId: string) => void
   onDragStart: (cardId: string) => void
   onDragEnd: () => void
   onDragOverCard: (cardId: string) => void
@@ -30,9 +34,13 @@ export function CardView({
   canWrite,
   dragging,
   dropBefore,
+  canMoveUp,
+  canMoveDown,
   onEditTitle,
   onDelete,
   onMoveNext,
+  onMoveUp,
+  onMoveDown,
   onDragStart,
   onDragEnd,
   onDragOverCard,
@@ -136,6 +144,26 @@ export function CardView({
         <span className="card__meta">{pending ? 'queued' : `synced ${clock(card.updatedAt)}`}</span>
         {canWrite && (
           <span className="card__actions">
+            <button
+              type="button"
+              className="icon-button"
+              aria-label={`Move card "${card.title}" up`}
+              title="Move up (keyboard alternative to drag)"
+              disabled={!canMoveUp}
+              onClick={() => onMoveUp(card.id)}
+            >
+              ↑
+            </button>
+            <button
+              type="button"
+              className="icon-button"
+              aria-label={`Move card "${card.title}" down`}
+              title="Move down (keyboard alternative to drag)"
+              disabled={!canMoveDown}
+              onClick={() => onMoveDown(card.id)}
+            >
+              ↓
+            </button>
             <button
               type="button"
               className="icon-button"

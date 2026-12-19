@@ -4,6 +4,7 @@ import {
   POSITION_GAP,
   byPosition,
   insertPosition,
+  insertPositions,
   needsRebalance,
   positionBetween,
   rebalancedPositions,
@@ -55,6 +56,23 @@ describe('insertPosition', () => {
   it('rejects out-of-bounds indexes', () => {
     expect(() => insertPosition(items, -1)).toThrow(RangeError)
     expect(() => insertPosition(items, 4)).toThrow(RangeError)
+  })
+})
+
+describe('insertPositions', () => {
+  it('keeps a healthy column and only fills the inserted slot', () => {
+    expect(insertPositions([{ position: 100 }, { position: 200 }], 1)).toEqual([100, 150, 200])
+    expect(insertPositions([{ position: 100 }, { position: 200 }], 2)).toEqual([100, 200, 1224])
+  })
+
+  it('re-spaces the whole column when the neighbours are exhausted', () => {
+    const items = [{ position: 1 }, { position: 1 + MIN_POSITION_GAP / 2 }]
+    expect(needsRebalance(items[0]?.position ?? null, items[1]?.position ?? null)).toBe(true)
+    expect(insertPositions(items, 1)).toEqual(rebalancedPositions(3))
+  })
+
+  it('rejects out-of-bounds indexes', () => {
+    expect(() => insertPositions([], 1)).toThrow(RangeError)
   })
 })
 

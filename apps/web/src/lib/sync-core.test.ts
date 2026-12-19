@@ -71,13 +71,18 @@ describe('foldMutations (replay ordering)', () => {
     expect(folded.a?.version).toBe(1)
   })
 
-  it('is deterministic: folding twice gives the same result', () => {
+  it('folds an update, a create and a delete into the expected map', () => {
     const queue: Mutation[] = [
       { seq: 1, kind: 'update', cardId: 'a', patch: { title: 'x' } },
       { seq: 2, kind: 'create', card: card('c', { version: 0 }) },
       { seq: 3, kind: 'delete', cardId: 'b' },
     ]
-    expect(foldMutations(base, queue)).toEqual(foldMutations(base, queue))
+    const folded = foldMutations(base, queue)
+    expect(Object.keys(folded).sort()).toEqual(['a', 'c'])
+    expect(folded.a?.title).toBe('x')
+    expect(folded.a?.version).toBe(1)
+    expect(folded.c).toEqual(card('c', { version: 0 }))
+    expect(folded.b).toBeUndefined()
   })
 
   it('replays a create followed by edits', () => {

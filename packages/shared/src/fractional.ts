@@ -53,6 +53,27 @@ export function insertPosition(items: readonly { position: number }[], index: nu
   return positionBetween(prev, next)
 }
 
+/**
+ * Positions for a list after inserting one item at `index`, in list order.
+ * The inserted slot normally gets the midpoint of its neighbours; when that
+ * gap is exhausted the whole list is re-spaced instead, so repeated midpoint
+ * inserts can never silently collapse to equal doubles.
+ */
+export function insertPositions(items: readonly { position: number }[], index: number): number[] {
+  if (!Number.isInteger(index) || index < 0 || index > items.length) {
+    throw new RangeError(`index ${index} out of bounds for ${items.length} items`)
+  }
+  const prev = index > 0 ? (items[index - 1]?.position ?? null) : null
+  const next = index < items.length ? (items[index]?.position ?? null) : null
+  if (needsRebalance(prev, next)) return rebalancedPositions(items.length + 1)
+  const position = insertPosition(items, index)
+  return [
+    ...items.slice(0, index).map((item) => item.position),
+    position,
+    ...items.slice(index).map((item) => item.position),
+  ]
+}
+
 /** Stable comparator: position first, id as the deterministic tie-break. */
 export function byPosition<T extends { position: number; id: string }>(a: T, b: T): number {
   if (a.position !== b.position) return a.position - b.position
